@@ -23,7 +23,7 @@ def forming_receipt_book(filename):
                 ingredient_name, quantity, measure = parts
                 ingredients.append({
                     'ingredient_name': ingredient_name,
-                    'quantity': quantity,
+                    'quantity': int(quantity),
                     'measure': measure
                 })
         cook_book[name] = ingredients
@@ -36,9 +36,9 @@ cook_book = forming_receipt_book('receipt.txt')
 def get_shop_list_by_dishes(dishes, person_count):
     shop_list = {}
 
-    for dish, ingredients in cook_book.items():
-        if dish in dishes:
-            for ingredient in ingredients:
+    for dish in dishes:
+        if dish in cook_book:
+            for ingredient in cook_book[dish]:
                 ingredient_name = ingredient['ingredient_name']
                 quantity = ingredient['quantity'] * person_count
                 measure = ingredient['measure']
@@ -55,23 +55,20 @@ def get_shop_list_by_dishes(dishes, person_count):
 
 print(get_shop_list_by_dishes(['Запеченный картофель', 'Омлет'], 2))
 
-def merge_files(folder):
+def merge_files(folder, file_names):
     files = []
-    for name in ['1.txt', '2.txt', '3.txt']:
+    for name in file_names:
         with open(folder + '/' + name, 'r', encoding='utf-8') as f:
             lines = f.readlines()
         files.append([name, lines])
 
-    for i in range(len(files)):
-        for j in range(i+1, len(files)):
-            if len(files[i][1]) > len(files[j][1]):
-                files[i], files[j] = files[j], files[i]
+    files_sorted = sorted(files, key=lambda x: len(x[1]))
 
     with open('result.txt', 'w', encoding='utf-8') as out:
-        for name, content in files:
+        for name, content in files_sorted:
             out.write(name+'\n')
             out.write(str(len(content))+'\n')
             out.writelines(content)
             out.write('\n')
 
-merge_files('folder')
+merge_files('folder', ['1.txt', '2.txt', '3.txt'])
